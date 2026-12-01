@@ -5,35 +5,43 @@ const input = {
     courts: 2,
     rounds: 8,
     players: [
-        { id: 'A', name: '伊藤 大輔', gender: 'M', level:  'B'},
-        { id: 'B', name: '加藤 葵', gender: 'M', level:  'B'},
-        { id: 'C', name: '吉田 蓮', gender: 'M', level:  'B'},
-        { id: 'D', name: '高橋 誠', gender: 'M', level:  'C'},
-        { id: 'E', name: '佐々木 陸', gender: 'M', level:  'C'},
-        { id: 'F', name: '佐藤 健太', gender: 'M', level:  'C'},
-        { id: 'G', name: '山本 翔太', gender: 'M', level:  'C'},
-        { id: 'H', name: '小林 拓海', gender: 'M', level:  'C'},
-        { id: 'I', name: '中村 凛', gender: 'M', level:  'C'},
-        { id: 'j', name: '山田 芽依', gender: 'F', level:  'D'},
-        { id: 'k', name: '田中 結衣', gender: 'F', level:  'D'},
-        { id: 'l', name: '渡辺 陽菜', gender: 'F', level:  'D'},
-        { id: 'm', name: '鈴木 美咲', gender: 'F', level:  'D'},
+        { id: 'A', name: '伊藤 大輔', gender: 'M', level:  'A'},
+        { id: 'B', name: '加藤 葵', gender: 'M', level:  'A'},
+        { id: 'C', name: '吉田 蓮', gender: 'M', level:  'A'},
+        { id: 'D', name: '高橋 誠', gender: 'M', level:  'A'},
+        { id: 'E', name: '佐々木 陸', gender: 'M', level:  'A'},
+        { id: 'F', name: '佐藤 健太', gender: 'M', level:  'B'},
+        { id: 'G', name: '山本 翔太', gender: 'M', level:  'B'},
+        { id: 'H', name: '小林 拓海', gender: 'M', level:  'B'},
+        { id: 'I', name: '中村 凛', gender: 'M', level:  'D'},
+        { id: 'j', name: '山田 芽依', gender: 'F', level:  'C'},
+        { id: 'k', name: '田中 結衣', gender: 'F', level:  'C'},
+        { id: 'l', name: '渡辺 陽菜', gender: 'F', level:  'C'},
+        { id: 'm', name: '鈴木 美咲', gender: 'F', level:  'C'},
+        { id: 'n', name: '鈴木 明子', gender: 'F', level:  'D'},
     ],
     womenMinimum: 1,
-    allowMixedVsMen: false,　/* 「男子ダブルス vs ミックス」を組合せに入れないようにする*/
+    allowMixedVsMen: true,　/* 「男子ダブルス vs ミックス」を組合せに入れないようにする*/
 }
 
 const result = optimize(input, {
     seed: 13,
     weights: { opponentRepeats: 100 },　/* 対戦相手の重複 */
-    maxIterations: 800_000,
+    maxIterations: 20_000,
 })
 console.log('探索の終了理由', result.search.status)
-console.dir(result.schedule, { depth: null })
+const playersById = new Map(input.players.map(player => [player.id, player]))
+const scheduleForDisplay = result.schedule.map(round => ({
+  ...round,
+  matches: round.matches.map(match => ({
+    ...match,
+    levels: match.teams.map(team => team.map(id => playersById.get(id)?.level ?? '?').join('')).join('-'),
+  })),
+}))
+console.dir(scheduleForDisplay, { depth: null })
 
 const { matches, players } = result.validation.stats
 const namesById = new Map(input.players.map(({ id, name }) => [id, name ?? id]))
-const playersById = new Map(input.players.map(player => [player.id, player]))
 const formatLabels = {
   MMMM: 'MD',
   FFFF: 'WD',
