@@ -46,6 +46,12 @@ test('ペアと対戦相手の重複ペナルティを別々に数える', () =>
   assert.equal(result.penalties.partnerRepeats, 4);
   assert.equal(result.penalties.opponentRepeats, 8);
   assert.equal(result.penalties.consecutiveRests, 3);
+  assert.equal(result.penalties.finalConsecutiveRests, 3);
+  assert.equal(result.weighted.finalConsecutiveRests, 0);
+  assert.equal(evaluate(plan, repeated, { finalConsecutiveRests: 100 }).score, result.score + 300);
+  const earlier = evaluate(prepare({ ...input, rounds: 3 }), [...repeated, { ...schedule[1], number: 3 }]);
+  assert.equal(earlier.penalties.consecutiveRests, 3);
+  assert.equal(earlier.penalties.finalConsecutiveRests, 0);
 });
 
 test('実力差を評価し、重みを調整できる', () => {

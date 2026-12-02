@@ -26,7 +26,11 @@ const input = {
 
 const result = optimize(input, {
     seed: 13,
-    weights: { opponentRepeats: 100 },　/* 対戦相手の重複 */
+    weights: {
+        opponentRepeats: 100, // 対戦相手の重複
+        // 最終2ラウンドを両方休む選手1人あたりの追加点。0で追加分を無効にする。
+        finalConsecutiveRests: 300,
+    },
     maxIterations: 20_000,
 })
 console.log('探索の終了理由', result.search.status)
@@ -88,6 +92,7 @@ const penaltyLabels = {
   opponentRepeats: '対戦相手の重複',
   levelGap: '実力差',
   consecutiveRests: '連続休憩',
+  finalConsecutiveRests: '最終2ラウンドの連続休憩',
   womenShortfall: '女子ダブルス希望数の不足',
   womenPairVsOther: '女子ペアと他形式の対戦',
   longPlayStreak: '連続出場の上限超過',

@@ -7,6 +7,7 @@ export const defaultWeights = Object.freeze({
   opponentRepeats: 60,
   levelGap: 80,
   consecutiveRests: 50,
+  finalConsecutiveRests: 0,
   womenShortfall: 100,
   womenPairVsOther: 30,
   longPlayStreak: 0,
@@ -31,7 +32,12 @@ export function evaluate(plan, schedule, weights = {}, maxPlayStreak = 3) {
   let unratedMatches = 0;
   for (const round of schedule) {
     const rest = new Set(round.resting);
-    for (const id of rest) penalties.consecutiveRests += Number(previousRest.has(id));
+    for (const id of rest) {
+      if (!previousRest.has(id)) continue;
+      penalties.consecutiveRests++;
+      // 最終ラウンドでも休んだ選手は、通常の連続休憩に加えて1人ずつ数える。
+      if (round.number === plan.slots.length) penalties.finalConsecutiveRests++;
+    }
     previousRest = rest;
     const playing = new Map();
     for (const { teams } of round.matches) {
